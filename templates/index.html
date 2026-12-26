@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedPredict AI — Chat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="chat-header">
+      <div class="header-left">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20" />
+          </svg>
+        </div>
+        <div>
+          <h1>MedPredict <span class="accent">AI</span></h1>
+          <span class="subtitle">Symptom Checker &amp; Drug Recommendation</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="model-pill" id="modelBadge">SVM --% &middot; DT --%</span>
+        <button type="button" class="new-chat-btn" id="newChatBtn" title="Start a new chat">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Chat Messages -->
+    <main class="chat-stream" id="chatStream" aria-live="polite">
+      <div class="chat-container" id="chatMessages"></div>
+    </main>
+
+    <!-- Sticky Bottom Composer -->
+    <footer class="composer-wrap">
+      <div class="composer-inner">
+        <!-- Contextual Quick Replies (Yes/No, Symptom picks, Duration pills) -->
+        <div class="quick-replies" id="quickReplies" hidden></div>
+
+        <form class="composer-form" id="chatForm" autocomplete="off">
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Type your answer..."
+            aria-label="Chat message"
+          />
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+
+        <p class="composer-disclaimer">
+          MedPredict AI is for educational use only &mdash; always consult a qualified doctor for medical advice.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- All Symptoms Modal -->
+  <div class="modal-backdrop" id="symptomsModal" hidden aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">All Listed Symptoms</h2>
+          <p class="modal-sub" id="modalCount">132 symptoms available &mdash; click one to select</p>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-search-wrap">
+        <input type="text" id="modalSearch" placeholder="Search symptoms (e.g. fever, pain, skin, cough)..." autocomplete="off" />
+      </div>
+      <div class="modal-grid" id="modalSymptomGrid"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
