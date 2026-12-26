@@ -6,11 +6,6 @@ const chatInput = document.getElementById("chatInput");
 const sendBtn = document.getElementById("sendBtn");
 const newChatBtn = document.getElementById("newChatBtn");
 const modelBadge = document.getElementById("modelBadge");
-const voiceToggleBtn = document.getElementById("voiceToggleBtn");
-const voiceOnIcon = document.getElementById("voiceOnIcon");
-const voiceOffIcon = document.getElementById("voiceOffIcon");
-const voiceToggleLabel = document.getElementById("voiceToggleLabel");
-const micBtn = document.getElementById("micBtn");
 const symptomsModal = document.getElementById("symptomsModal");
 const closeModalBtn = document.getElementById("closeModalBtn");
 const modalSearch = document.getElementById("modalSearch");
@@ -18,79 +13,6 @@ const modalCount = document.getElementById("modalCount");
 const modalSymptomGrid = document.getElementById("modalSymptomGrid");
 
 let allSymptoms = [];
-let voiceEnabled = true;
-let recognition = null;
-let isListening = false;
-
-function stripHtml(html) {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html;
-  return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
-}
-
-function stopSpeaking() {
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-}
-
-function speakText(htmlOrText) {
-  if (!voiceEnabled || !("speechSynthesis" in window)) return;
-  const text = stripHtml(htmlOrText);
-  if (!text) return;
-  stopSpeaking();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "en-US";
-  utter.rate = 1.0;
-  utter.pitch = 1.0;
-  window.speechSynthesis.speak(utter);
-}
-
-function updateVoiceUI() {
-  voiceToggleBtn.classList.toggle("muted", !voiceEnabled);
-  voiceToggleBtn.setAttribute("aria-pressed", String(voiceEnabled));
-  voiceOnIcon.hidden = !voiceEnabled;
-  voiceOffIcon.hidden = voiceEnabled;
-  voiceToggleLabel.textContent = voiceEnabled ? "Voice On" : "Muted";
-}
-
-function initSpeechRecognition() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    micBtn.title = "Voice input not supported in this browser (use Chrome or Edge)";
-    micBtn.style.opacity = "0.5";
-    return;
-  }
-  recognition = new SR();
-  recognition.lang = "en-IN";
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  recognition.onstart = () => {
-    isListening = true;
-    micBtn.classList.add("listening");
-    chatInput.placeholder = "Listening... speak now";
-  };
-
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript.trim();
-    if (transcript) {
-      chatInput.value = transcript;
-      handleUserInput(transcript);
-    }
-  };
-
-  recognition.onerror = () => {
-    isListening = false;
-    micBtn.classList.remove("listening");
-    chatInput.placeholder = "Couldn't hear clearly — try again...";
-  };
-
-  recognition.onend = () => {
-    isListening = false;
-    micBtn.classList.remove("listening");
-  };
-}
 
 const COMMON_SYMPTOMS = [
   "Fever",
@@ -242,7 +164,6 @@ async function botSay(htmlContent, stepLabel = "", delay = 380) {
   await new Promise((r) => setTimeout(r, delay));
   hideTyping();
   addMessage("bot", htmlContent, stepLabel);
-  speakText(htmlContent);
   state.busy = false;
   sendBtn.disabled = false;
 }
@@ -407,9 +328,6 @@ async function finishAndPredict() {
       "Complete"
     );
     addResultCard(data);
-    speakText(
-      `Based on your answers, you may have ${data.display_disease}. ${data.urgency_message}`
-    );
   } catch (err) {
     hideTyping();
     addMessage("bot", `Sorry, something went wrong: ${escapeHtml(err.message)}`);
@@ -667,38 +585,7 @@ chatForm.addEventListener("submit", (e) => {
   handleUserInput(chatInput.value);
 });
 
-newChatBtn.addEventListener("click", () => {
-  stopSpeaking();
-  startConversation();
-});
+newChatBtn.addEventListener("click", startConversation);
 
-voiceToggleBtn.addEventListener("click", () => {
-  voiceEnabled = !voiceEnabled;
-  if (!voiceEnabled) stopSpeaking();
-  updateVoiceUI();
-});
-
-micBtn.addEventListener("click", () => {
-  stopSpeaking();
-  if (!recognition) {
-    addMessage(
-      "bot",
-      "Voice input isn't supported in this browser. Please use <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>."
-    );
-    return;
-  }
-  if (isListening) {
-    recognition.stop();
-  } else {
-    try {
-      recognition.start();
-    } catch {
-      recognition.stop();
-    }
-  }
-});
-
-initSpeechRecognition();
-updateVoiceUI();
 loadMeta();
 startConversation();
